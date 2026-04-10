@@ -1,130 +1,77 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
-import { useContext } from 'react';
-import { AuthContext } from './context/AuthContext';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
-import Register from './pages/Register';
-import Login from './pages/Login';
-import Profile from './pages/Profile';
+import AddTodo from './components/Todo/AddTodo';
+import TodoList from './components/Todo/TodoList';
+import TodoDetail from './pages/TodoDetail';
 
 function App() {
-    const { user, loading, logout } = useContext(AuthContext);
-
-    if (loading) {
-        return <div style={{ textAlign: 'center', marginTop: '100px', fontSize: '20px' }}>Загрузка...</div>;
-    }
+    const todos = useSelector(state => state.todos.todos);
 
     return (
         <Router>
-            <div style={{ minHeight: '100vh', background: '#f4f7fa', fontFamily: 'Arial, sans-serif' }}>
-                {/* Навигационная панель */}
+            <div style={{ minHeight: '100vh', background: '#f8f9fa' }}>
+                {/* Навигация */}
                 <nav style={{
-                    background: '#333',
+                    background: '#2c3e50',
                     color: 'white',
-                    padding: '15px 30px',
+                    padding: '16px 30px',
                     display: 'flex',
                     justifyContent: 'space-between',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
                 }}>
-                    <h2 style={{ margin: 0 }}>My App</h2>
-                    
+                    <h1 style={{ margin: 0, fontSize: '24px' }}>
+                        <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
+                            Todo App (Redux)
+                        </Link>
+                    </h1>
+
                     <div>
-                        {user ? (
-                            <>
-                                <span style={{ marginRight: '20px' }}>
-                                    Привет, <strong>{user.username}</strong>!
-                                </span>
-                                <Link to="/profile" style={navLinkStyle}>Профиль</Link>
-                                <button onClick={logout} style={logoutButtonStyle}>
-                                    Выйти
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <Link to="/" style={navLinkStyle}>Главная</Link>
-                                <Link to="/register" style={navLinkStyle}>Регистрация</Link>
-                                <Link to="/login" style={navLinkStyle}>Вход</Link>
-                            </>
-                        )}
+                        <Link to="/" style={navLink}>Главная</Link>
+                        <Link to="/todo" style={navLink}>Все задачи ({todos.length})</Link>
                     </div>
                 </nav>
 
-                {/* Основной контент */}
-                <Routes>
-                    {/* Главная страница с кнопками */}
-                    <Route path="/" element={
-                        <div style={{ textAlign: 'center', marginTop: '100px', padding: '20px' }}>
-                            <h1 style={{ fontSize: '48px', color: '#333' }}>Добро пожаловать!</h1>
-                            <p style={{ fontSize: '22px', color: '#666', margin: '20px 0' }}>
-                                Пожалуйста, зарегистрируйтесь или войдите в аккаунт
-                            </p>
-
-                            <div style={{ marginTop: '50px', display: 'flex', gap: '20px', justifyContent: 'center' }}>
-                                <Link to="/register">
-                                    <button style={bigButtonStyle}>
-                                        Зарегистрироваться
-                                    </button>
-                                </Link>
-
-                                <Link to="/login">
-                                    <button style={bigButtonStyle}>
-                                        Войти в аккаунт
-                                    </button>
-                                </Link>
+                <div style={{ maxWidth: '900px', margin: '30px auto', padding: '0 20px' }}>
+                    <Routes>
+                        {/* Главная страница */}
+                        <Route path="/" element={
+                            <div>
+                                <h2 style={{ textAlign: 'center', marginBottom: '30px' }}>
+                                    Добавить новую задачу
+                                </h2>
+                                <AddTodo />
+                                <TodoList />
                             </div>
+                        } />
 
-                            {user && (
-                                <div style={{ marginTop: '40px' }}>
-                                    <p>Вы уже авторизованы как <strong>{user.username}</strong></p>
-                                    <Link to="/profile">
-                                        <button style={{ padding: '12px 30px', fontSize: '18px' }}>
-                                            Перейти в профиль
-                                        </button>
-                                    </Link>
-                                </div>
-                            )}
-                        </div>
-                    } />
+                        {/* Страница всех задач */}
+                        <Route path="/todo" element={
+                            <div>
+                                <h2>Список всех задач</h2>
+                                <TodoList />
+                            </div>
+                        } />
 
-                    {/* Регистрация */}
-                    <Route path="/register" element={!user ? <Register /> : <Navigate to="/profile" />} />
+                        {/* Детальная страница задачи (GET by ID) */}
+                        <Route path="/todo/:id" element={<TodoDetail />} />
 
-                    {/* Логин */}
-                    <Route path="/login" element={!user ? <Login /> : <Navigate to="/profile" />} />
-
-                    {/* Профиль (защищённый) */}
-                    <Route path="/profile" element={user ? <Profile /> : <Navigate to="/login" />} />
-                </Routes>
+                        {/* Если маршрут не найден */}
+                        <Route path="*" element={<Navigate to="/" />} />
+                    </Routes>
+                </div>
             </div>
         </Router>
     );
 }
 
-// Стили для кнопок и ссылок
-const navLinkStyle = {
+const navLink = {
     color: 'white',
     textDecoration: 'none',
-    marginRight: '20px',
-    fontSize: '16px'
-};
-
-const bigButtonStyle = {
-    padding: '15px 40px',
-    fontSize: '20px',
-    background: '#007bff',
-    color: 'white',
-    border: 'none',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    transition: '0.3s'
-};
-
-const logoutButtonStyle = {
-    padding: '8px 16px',
-    background: '#dc3545',
-    color: 'white',
-    border: 'none',
-    borderRadius: '5px',
-    cursor: 'pointer'
+    marginLeft: '20px',
+    fontSize: '16px',
+    fontWeight: '500'
 };
 
 export default App;
